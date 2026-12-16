@@ -777,7 +777,7 @@ export function App() {
                 </div>
               ))}
             </div>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
               {filteredTools.map((t) => {
                 const sameNameTools = tools.filter((item) => item.name === t.name);
                 const inStockCount = sameNameTools.filter((item) => item.status === 'No almoxarifado').length;
@@ -786,13 +786,13 @@ export function App() {
                 const fallbackImg = `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(t.name)}&backgroundColor=0f172a`;
                 return (
                   <div key={t.id} className="overflow-hidden rounded-xl border border-slate-800 bg-slate-900">
-                    <div className="relative h-24 w-full bg-slate-950">
+                    <div className="relative h-20 w-full bg-slate-950">
                       <img
                         src={t.photo_url || fallbackImg}
                         alt={t.name}
-                        className="h-full w-full object-contain p-2 opacity-90"
+                        className="h-full w-full object-contain p-1.5 opacity-90"
                       />
-                      <span className="absolute left-3 top-3 rounded-full bg-slate-900/90 px-2.5 py-0.5 text-[11px] font-medium text-sky-400">
+                      <span className="absolute left-2 top-2 rounded-full bg-slate-900/90 px-2 py-0.5 text-[10px] font-medium text-sky-400">
                         {catName}
                       </span>
                       {can('delete_tools') && (
@@ -800,13 +800,13 @@ export function App() {
                           type="button"
                           onClick={() => setDeleteToolTarget(t)}
                           title={`Excluir ${t.name}`}
-                          className="absolute right-3 top-3 rounded bg-slate-900/90 px-2 py-0.5 text-xs text-rose-400 hover:bg-rose-500/20"
+                          className="absolute right-2 top-2 rounded bg-slate-900/90 px-1.5 py-0.5 text-[11px] text-rose-400 hover:bg-rose-500/20"
                         >
                           Excluir
                         </button>
                       )}
                     </div>
-                    <div className="p-4">
+                    <div className="p-3">
                       <h3 className="font-semibold text-white">{t.name}</h3>
                       <p className="mt-1 text-xs text-slate-400">
                         Pat: {t.patrimony ?? 'S/N'} · <span className="text-sky-400">{t.status}</span>
