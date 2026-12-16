@@ -1110,8 +1110,11 @@ export function App() {
             </div>
           )}
           <div>
-            <label className="mb-1 block text-xs text-slate-400">Enviar foto do aparelho</label>
-            <input type="file" accept="image/*" onChange={handleAvatarFile} className="w-full text-xs text-slate-300" />
+            <label className="mb-1.5 block text-xs text-slate-400">Foto do celular ou computador</label>
+            <label className="flex cursor-pointer items-center justify-center rounded-lg border border-dashed border-sky-500/60 bg-slate-950 px-4 py-3 text-xs font-medium text-sky-400 hover:bg-slate-900">
+              <span>Selecionar imagem do celular / computador</span>
+              <input type="file" accept="image/*" onChange={handleAvatarFile} className="hidden" />
+            </label>
           </div>
           <div>
             <label className="mb-1 block text-xs text-slate-400">Ou colar URL da foto</label>
