@@ -64,6 +64,7 @@ export function App() {
   const [newCatOpen, setNewCatOpen] = useState(false);
   const [newCatName, setNewCatName] = useState('');
   const [deleteCatTarget, setDeleteCatTarget] = useState<Category | null>(null);
+  const [deleteToolTarget, setDeleteToolTarget] = useState<Tool | null>(null);
   const [deliverOpen, setDeliverOpen] = useState(false);
   const [requestOpen, setRequestOpen] = useState(false);
   const [receiptModal, setReceiptModal] = useState<Movement | null>(null);
@@ -167,6 +168,13 @@ export function App() {
     await supabase.from('categories').delete().eq('id', cat.id);
     if (catFilter === cat.name) setCatFilter('Todas');
     setDeleteCatTarget(null);
+    if (sessionUserId) loadAll(sessionUserId);
+  };
+
+  const deleteTool = async (tool: Tool) => {
+    if (!can('delete_tools')) return;
+    await supabase.from('tools').delete().eq('id', tool.id);
+    setDeleteToolTarget(null);
     if (sessionUserId) loadAll(sessionUserId);
   };
 
@@ -771,8 +779,22 @@ export function App() {
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {filteredTools.map((t) => (
                 <div key={t.id} className="rounded-xl border border-slate-800 bg-slate-900 p-4">
-                  <h3 className="font-semibold text-white">{t.name}</h3>
-                  <p className="text-xs text-slate-400">{categoryMap.get(t.category_id ?? '') ?? 'Geral'} · {t.status}</p>
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <h3 className="font-semibold text-white">{t.name}</h3>
+                      <p className="text-xs text-slate-400">{categoryMap.get(t.category_id ?? '') ?? 'Geral'} · {t.status}</p>
+                    </div>
+                    {can('delete_tools') && (
+                      <button
+                        type="button"
+                        onClick={() => setDeleteToolTarget(t)}
+                        title={`Excluir ${t.name}`}
+                        className="rounded px-2 py-0.5 text-xs text-rose-400 hover:bg-rose-500/20"
+                      >
+                        Excluir
+                      </button>
+                    )}
+                  </div>
                   {t.description && <p className="mt-2 text-xs text-slate-300">{t.description}</p>}
                 </div>
               ))}
@@ -974,6 +996,17 @@ export function App() {
         <div className="flex justify-end gap-2">
           <button onClick={() => setDeleteCatTarget(null)} className="rounded-lg border border-slate-700 px-4 py-2 text-xs text-slate-300">Cancelar</button>
           <button onClick={() => deleteCatTarget && deleteCategory(deleteCatTarget)} className="rounded-lg bg-rose-600 px-4 py-2 text-xs font-semibold text-white">Excluir</button>
+        </div>
+      </Modal>
+
+      {/* Modal Confirmar Exclusão de Ferramenta */}
+      <Modal open={Boolean(deleteToolTarget)} onClose={() => setDeleteToolTarget(null)} title="Excluir Ferramenta">
+        <p className="mb-4 text-sm text-slate-300">
+          Tem certeza que deseja excluir a ferramenta <strong className="text-white">{deleteToolTarget?.name}</strong>?
+        </p>
+        <div className="flex justify-end gap-2">
+          <button onClick={() => setDeleteToolTarget(null)} className="rounded-lg border border-slate-700 px-4 py-2 text-xs text-slate-300">Cancelar</button>
+          <button onClick={() => deleteToolTarget && deleteTool(deleteToolTarget)} className="rounded-lg bg-rose-600 px-4 py-2 text-xs font-semibold text-white">Excluir</button>
         </div>
       </Modal>
 
