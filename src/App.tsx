@@ -614,34 +614,47 @@ export function App() {
                   </select>
                 </div>
 
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                  {filteredTools.map((t) => {
-                    const holder = t.holder_id ? profileMap.get(t.holder_id) : null;
-                    return (
-                      <div key={t.id} className="rounded-xl border border-slate-800 bg-slate-900 p-4">
-                        <div className="flex items-start justify-between gap-2">
-                          <div>
-                            <h3 className="font-semibold text-white">{t.name}</h3>
-                            <p className="text-xs text-slate-400">
-                              {categoryMap.get(t.category_id ?? '') ?? 'Geral'} · Pat: {t.patrimony ?? 'S/N'}
-                            </p>
-                          </div>
-                          <span className="rounded-full bg-slate-800 px-2.5 py-0.5 text-xs text-sky-400">{t.status}</span>
-                        </div>
-                        <div className="mt-3 text-xs text-slate-300">
-                          {holder ? `Com: ${holder.full_name} (${t.field_location ?? 'Campo'})` : `Local: ${t.stock_location ?? 'Almoxarifado'}`}
-                        </div>
-                        {t.status === 'Em campo' && can('deliver_tools') && (
-                          <button
-                            onClick={() => returnTool(t)}
-                            className="mt-3 w-full rounded-lg border border-slate-700 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800"
-                          >
-                            Devolver ao almoxarifado
-                          </button>
-                        )}
-                      </div>
-                    );
-                  })}
+                <div className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900">
+                  <table className="w-full border-collapse text-left text-xs">
+                    <thead className="border-b border-slate-800 bg-slate-950/60 uppercase text-slate-400">
+                      <tr>
+                        <th className="border-r border-slate-800 px-3 py-2">Item</th>
+                        <th className="border-r border-slate-800 px-3 py-2">Categoria</th>
+                        <th className="border-r border-slate-800 px-3 py-2">Patrimônio</th>
+                        <th className="border-r border-slate-800 px-3 py-2">Situação</th>
+                        <th className="border-r border-slate-800 px-3 py-2">Responsável / Local</th>
+                        <th className="px-3 py-2">Ação</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-800/70">
+                      {filteredTools.map((t) => {
+                        const holder = t.holder_id ? profileMap.get(t.holder_id) : null;
+                        return (
+                          <tr key={t.id} className="hover:bg-slate-800/40">
+                            <td className="border-r border-slate-800 px-3 py-1.5 font-medium text-white">{t.name}</td>
+                            <td className="border-r border-slate-800 px-3 py-1.5 text-slate-300">{categoryMap.get(t.category_id ?? '') ?? 'Geral'}</td>
+                            <td className="border-r border-slate-800 px-3 py-1.5 text-slate-400">{t.patrimony ?? 'S/N'}</td>
+                            <td className="border-r border-slate-800 px-3 py-1.5 text-sky-400">{t.status}</td>
+                            <td className="border-r border-slate-800 px-3 py-1.5 text-slate-300">
+                              {holder ? `${holder.full_name} (${t.field_location ?? 'Campo'})` : (t.stock_location ?? 'Almoxarifado')}
+                            </td>
+                            <td className="px-3 py-1.5">
+                              {t.status === 'Em campo' && can('deliver_tools') ? (
+                                <button
+                                  onClick={() => returnTool(t)}
+                                  className="rounded border border-slate-700 px-2 py-0.5 text-[11px] text-slate-200 hover:bg-slate-800"
+                                >
+                                  Devolver
+                                </button>
+                              ) : (
+                                <span className="text-slate-600">-</span>
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
                 </div>
               </div>
             )}
