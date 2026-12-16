@@ -747,6 +747,15 @@ export function App() {
                 </button>
               </div>
             </div>
+            <div className="relative max-w-md">
+              <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+              <input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Busca rápida pelo nome da ferramenta ou patrimônio..."
+                className="w-full rounded-lg border border-slate-800 bg-slate-900 py-2 pl-9 pr-3 text-sm text-white focus:border-sky-500 focus:outline-none"
+              />
+            </div>
             <div className="flex flex-wrap gap-2">
               <button
                 onClick={() => setCatFilter('Todas')}
