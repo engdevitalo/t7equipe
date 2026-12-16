@@ -69,6 +69,8 @@ export function App() {
   const [requestOpen, setRequestOpen] = useState(false);
   const [receiptModal, setReceiptModal] = useState<Movement | null>(null);
   const [refuseTarget, setRefuseTarget] = useState<ToolRequest | null>(null);
+  const [avatarTarget, setAvatarTarget] = useState<Profile | null>(null);
+  const [avatarUrlInput, setAvatarUrlInput] = useState('');
 
   // Form states
   const [toolForm, setToolForm] = useState({ name: '', category_id: '', patrimony: '', serial_number: '', stock_location: 'Almoxarifado Central', description: '', photo_url: '' });
@@ -316,6 +318,25 @@ export function App() {
             };
     await supabase.from('profiles').update({ role, permissions: perms }).eq('id', userId);
     if (sessionUserId) loadAll(sessionUserId);
+  };
+
+  const saveAvatar = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!avatarTarget) return;
+    await supabase.from('profiles').update({ avatar_url: avatarUrlInput.trim() || null }).eq('id', avatarTarget.id);
+    setAvatarTarget(null);
+    setAvatarUrlInput('');
+    if (sessionUserId) loadAll(sessionUserId);
+  };
+
+  const handleAvatarFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') setAvatarUrlInput(reader.result);
+    };
+    reader.readAsDataURL(file);
   };
 
   const toggleGestorPerm = async (user: Profile, key: keyof GestorPermissions) => {
@@ -712,15 +733,46 @@ export function App() {
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {profiles.map((p) => {
                 const held = tools.filter((t) => t.holder_id === p.id);
+                const initials = p.full_name
+                  .split(' ')
+                  .map((w) => w[0])
+                  .slice(0, 2)
+                  .join('')
+                  .toUpperCase();
                 return (
                   <div key={p.id} className="rounded-xl border border-slate-800 bg-slate-900 p-4">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <h3 className="font-semibold text-white">{p.full_name}</h3>
-                        <p className="text-xs text-slate-400">@{p.username} · {p.job_title ?? p.role}</p>
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        {p.avatar_url ? (
+                          <img
+                            src={p.avatar_url}
+                            alt={p.full_name}
+                            className="h-11 w-11 shrink-0 rounded-full border border-slate-700 object-cover"
+                          />
+                        ) : (
+                          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-sky-500/20 text-sm font-bold text-sky-400">
+                            {initials}
+                          </div>
+                        )}
+                        <div className="min-w-0">
+                          <h3 className="truncate font-semibold text-white">{p.full_name}</h3>
+                          <p className="truncate text-xs text-slate-400">@{p.username} · {p.job_title ?? p.role}</p>
+                        </div>
                       </div>
-                      <span className="rounded-full bg-slate-800 px-2.5 py-0.5 text-xs text-sky-400">{held.length} itens</span>
+                      <span className="shrink-0 rounded-full bg-slate-800 px-2.5 py-0.5 text-xs text-sky-400">{held.length} itens</span>
                     </div>
+                    {(profile.role === 'ADM' || profile.id === p.id) && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAvatarTarget(p);
+                          setAvatarUrlInput(p.avatar_url ?? '');
+                        }}
+                        className="mt-3 text-xs text-sky-400 hover:underline"
+                      >
+                        Alterar avatar
+                      </button>
+                    )}
                   </div>
                 );
               })}
@@ -1033,6 +1085,34 @@ export function App() {
           <button className="w-full rounded-lg bg-sky-600 py-2 text-sm font-semibold text-white hover:bg-sky-500">
             Criar categoria
           </button>
+        </form>
+      </Modal>
+
+      {/* Modal Alterar Avatar */}
+      <Modal open={Boolean(avatarTarget)} onClose={() => setAvatarTarget(null)} title={`Avatar · ${avatarTarget?.full_name ?? ''}`}>
+        <form onSubmit={saveAvatar} className="space-y-3">
+          {avatarUrlInput && (
+            <div className="flex justify-center">
+              <img src={avatarUrlInput} alt="Prévia" className="h-20 w-20 rounded-full border border-slate-700 object-cover" />
+            </div>
+          )}
+          <div>
+            <label className="mb-1 block text-xs text-slate-400">Enviar foto do aparelho</label>
+            <input type="file" accept="image/*" onChange={handleAvatarFile} className="w-full text-xs text-slate-300" />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs text-slate-400">Ou colar URL da foto</label>
+            <input
+              placeholder="https://..."
+              value={avatarUrlInput}
+              onChange={(e) => setAvatarUrlInput(e.target.value)}
+              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+            />
+          </div>
+          <div className="flex justify-end gap-2">
+            <button type="button" onClick={() => setAvatarTarget(null)} className="rounded-lg border border-slate-700 px-4 py-2 text-xs text-slate-300">Cancelar</button>
+            <button className="rounded-lg bg-sky-600 px-4 py-2 text-xs font-semibold text-white hover:bg-sky-500">Salvar avatar</button>
+          </div>
         </form>
       </Modal>
 

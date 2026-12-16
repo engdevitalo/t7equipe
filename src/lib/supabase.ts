@@ -25,6 +25,7 @@ export interface Profile {
   phone: string | null;
   status: 'Livre' | 'Em obra';
   can_request: boolean;
+  avatar_url?: string | null;
   permissions: GestorPermissions;
   created_at: string;
 }
