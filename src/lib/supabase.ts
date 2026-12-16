@@ -5,7 +5,7 @@ const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string;
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
-export type UserRole = 'ADM' | 'GESTOR' | 'USUARIO';
+export type UserRole = 'ADM' | 'GESTOR' | 'ALMOXARIFADO' | 'USUARIO';
 
 export interface GestorPermissions {
   deliver_tools: boolean;
@@ -13,6 +13,7 @@ export interface GestorPermissions {
   manage_requests: boolean;
   view_history: boolean;
   manage_catalog: boolean;
+  delete_tools?: boolean;
 }
 
 export interface Profile {

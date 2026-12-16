@@ -13,12 +13,22 @@ import { SignaturePad } from './components/SignaturePad';
 type Tab = 'painel' | 'almoxarifado' | 'equipe' | 'ferramentas' | 'solicitacoes' | 'acessos' | 'minha_caixa';
 type AlmoxSubTab = 'equipamentos' | 'caixas' | 'historico';
 
-const DEFAULT_PERMS: GestorPermissions = {
+const DEFAULT_GESTOR_PERMS: GestorPermissions = {
   deliver_tools: true,
   view_boxes: true,
   manage_requests: true,
   view_history: true,
-  manage_catalog: false,
+  manage_catalog: true,
+  delete_tools: true,
+};
+
+const DEFAULT_ALMOX_PERMS: GestorPermissions = {
+  deliver_tools: true,
+  view_boxes: true,
+  manage_requests: true,
+  view_history: true,
+  manage_catalog: true,
+  delete_tools: false,
 };
 
 export function App() {
@@ -124,7 +134,9 @@ export function App() {
   const can = (perm: keyof GestorPermissions) => {
     if (!profile) return false;
     if (profile.role === 'ADM') return true;
-    if (profile.role === 'GESTOR') return Boolean(profile.permissions?.[perm]);
+    if (profile.role === 'GESTOR' || profile.role === 'ALMOXARIFADO') {
+      return Boolean(profile.permissions?.[perm]);
+    }
     return false;
   };
 
@@ -265,9 +277,14 @@ export function App() {
   };
 
   const updateUserRole = async (userId: string, role: Profile['role']) => {
-    const perms = role === 'GESTOR' ? DEFAULT_PERMS : {
-      deliver_tools: false, view_boxes: false, manage_requests: false, view_history: false, manage_catalog: false,
-    };
+    const perms =
+      role === 'GESTOR'
+        ? DEFAULT_GESTOR_PERMS
+        : role === 'ALMOXARIFADO'
+          ? DEFAULT_ALMOX_PERMS
+          : {
+              deliver_tools: false, view_boxes: false, manage_requests: false, view_history: false, manage_catalog: false, delete_tools: false,
+            };
     await supabase.from('profiles').update({ role, permissions: perms }).eq('id', userId);
     if (sessionUserId) loadAll(sessionUserId);
   };
@@ -760,6 +777,24 @@ export function App() {
         {tab === 'acessos' && profile.role === 'ADM' && (
           <div className="space-y-4">
             <h2 className="text-lg font-semibold text-white">Controle de Acessos e Permissões</h2>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="rounded-xl border border-slate-800 bg-slate-900 p-3 text-xs">
+                <p className="font-bold text-sky-400">ADM (Admin)</p>
+                <p className="mt-1 text-slate-400">Acesso total ao sistema, usuários e exclusões.</p>
+              </div>
+              <div className="rounded-xl border border-slate-800 bg-slate-900 p-3 text-xs">
+                <p className="font-bold text-emerald-400">GESTOR</p>
+                <p className="mt-1 text-slate-400">Quase tudo, com permissões ajustáveis pelo ADM.</p>
+              </div>
+              <div className="rounded-xl border border-slate-800 bg-slate-900 p-3 text-xs">
+                <p className="font-bold text-amber-400">ALMOXARIFADO</p>
+                <p className="mt-1 text-slate-400">Coloca e tira ferramentas com assinatura; não exclui.</p>
+              </div>
+              <div className="rounded-xl border border-slate-800 bg-slate-900 p-3 text-xs">
+                <p className="font-bold text-slate-300">USUARIO</p>
+                <p className="mt-1 text-slate-400">Só solicita ferramentas e vê a própria caixa.</p>
+              </div>
+            </div>
             <div className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4">
               <table className="w-full text-left text-sm">
                 <thead className="border-b border-slate-800 text-xs uppercase text-slate-400">
@@ -767,7 +802,7 @@ export function App() {
                     <th className="py-2 pr-4">Nome</th>
                     <th className="py-2 pr-4">Usuário</th>
                     <th className="py-2 pr-4">Perfil</th>
-                    <th className="py-2">Permissões do Gestor</th>
+                    <th className="py-2">O que pode fazer</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-800/60">
@@ -783,18 +818,20 @@ export function App() {
                         >
                           <option value="ADM">ADM</option>
                           <option value="GESTOR">GESTOR</option>
+                          <option value="ALMOXARIFADO">ALMOXARIFADO</option>
                           <option value="USUARIO">USUARIO</option>
                         </select>
                       </td>
                       <td className="py-3">
-                        {u.role === 'GESTOR' ? (
+                        {u.role === 'GESTOR' || u.role === 'ALMOXARIFADO' ? (
                           <div className="flex flex-wrap gap-2">
                             {([
-                              ['deliver_tools', 'Entregar'],
+                              ['deliver_tools', 'Entregar / Tirar'],
+                              ['manage_catalog', 'Colocar Ferramentas'],
                               ['view_boxes', 'Ver Caixas'],
                               ['manage_requests', 'Solicitações'],
                               ['view_history', 'Histórico'],
-                              ['manage_catalog', 'Catálogo'],
+                              ['delete_tools', 'Excluir'],
                             ] as [keyof GestorPermissions, string][]).map(([k, label]) => (
                               <label key={k} className="flex items-center gap-1 text-xs text-slate-300">
                                 <input
@@ -807,7 +844,7 @@ export function App() {
                             ))}
                           </div>
                         ) : (
-                          <span className="text-xs text-slate-500">{u.role === 'ADM' ? 'Acesso total' : 'Apenas própria caixa'}</span>
+                          <span className="text-xs text-slate-500">{u.role === 'ADM' ? 'Acesso total' : 'Apenas própria caixa e solicitações'}</span>
                         )}
                       </td>
                     </tr>
