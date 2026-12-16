@@ -61,6 +61,9 @@ export function App() {
 
   // Modals
   const [newToolOpen, setNewToolOpen] = useState(false);
+  const [newCatOpen, setNewCatOpen] = useState(false);
+  const [newCatName, setNewCatName] = useState('');
+  const [deleteCatTarget, setDeleteCatTarget] = useState<Category | null>(null);
   const [deliverOpen, setDeliverOpen] = useState(false);
   const [requestOpen, setRequestOpen] = useState(false);
   const [receiptModal, setReceiptModal] = useState<Movement | null>(null);
@@ -149,6 +152,23 @@ export function App() {
     maintenance: tools.filter((t) => ['Em manutenção', 'Danificado', 'Extraviado'].includes(t.status)).length,
     pendingReqs: requests.filter((r) => r.status === 'Pendente').length,
   }), [tools, requests]);
+
+  const createCategory = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newCatName.trim()) return;
+    await supabase.from('categories').insert({ name: newCatName.trim() });
+    setNewCatName('');
+    setNewCatOpen(false);
+    if (sessionUserId) loadAll(sessionUserId);
+  };
+
+  const deleteCategory = async (cat: Category) => {
+    if (profile?.role !== 'ADM') return;
+    await supabase.from('categories').delete().eq('id', cat.id);
+    if (catFilter === cat.name) setCatFilter('Todas');
+    setDeleteCatTarget(null);
+    if (sessionUserId) loadAll(sessionUserId);
+  };
 
   const createTool = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -703,24 +723,49 @@ export function App() {
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-lg font-semibold text-white">Catálogo de Ferramentas ({tools.length})</h2>
-              <button
-                onClick={() => setNewToolOpen(true)}
-                className="flex items-center gap-1.5 rounded-lg bg-sky-600 px-3 py-2 text-xs font-semibold text-white hover:bg-sky-500"
-              >
-                <Plus className="h-4 w-4" /> Nova ferramenta
-              </button>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  onClick={() => setNewCatOpen(true)}
+                  className="flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-800"
+                >
+                  <Plus className="h-4 w-4" /> Nova categoria
+                </button>
+                <button
+                  onClick={() => setNewToolOpen(true)}
+                  className="flex items-center gap-1.5 rounded-lg bg-sky-600 px-3 py-2 text-xs font-semibold text-white hover:bg-sky-500"
+                >
+                  <Plus className="h-4 w-4" /> Nova ferramenta
+                </button>
+              </div>
             </div>
             <div className="flex flex-wrap gap-2">
-              {['Todas', ...categories.map((c) => c.name)].map((c) => (
-                <button
-                  key={c}
-                  onClick={() => setCatFilter(c)}
-                  className={`rounded-full px-3 py-1 text-xs font-medium ${
-                    catFilter === c ? 'bg-sky-600 text-white' : 'bg-slate-900 text-slate-400 hover:text-white'
+              <button
+                onClick={() => setCatFilter('Todas')}
+                className={`rounded-full px-3 py-1 text-xs font-medium ${
+                  catFilter === 'Todas' ? 'bg-sky-600 text-white' : 'bg-slate-900 text-slate-400 hover:text-white'
+                }`}
+              >
+                Todas
+              </button>
+              {categories.map((c) => (
+                <div
+                  key={c.id}
+                  className={`flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium ${
+                    catFilter === c.name ? 'bg-sky-600 text-white' : 'bg-slate-900 text-slate-400 hover:text-white'
                   }`}
                 >
-                  {c}
-                </button>
+                  <button onClick={() => setCatFilter(c.name)}>{c.name}</button>
+                  {profile.role === 'ADM' && (
+                    <button
+                      type="button"
+                      onClick={() => setDeleteCatTarget(c)}
+                      title={`Excluir categoria ${c.name}`}
+                      className="ml-1 rounded-full p-0.5 text-slate-400 hover:bg-rose-500/20 hover:text-rose-400"
+                    >
+                      ×
+                    </button>
+                  )}
+                </div>
               ))}
             </div>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -904,6 +949,33 @@ export function App() {
           </div>
         )}
       </main>
+
+      {/* Modal Nova Categoria */}
+      <Modal open={newCatOpen} onClose={() => setNewCatOpen(false)} title="Nova Categoria">
+        <form onSubmit={createCategory} className="space-y-3">
+          <input
+            required
+            placeholder="Nome da categoria (ex: Segurança)"
+            value={newCatName}
+            onChange={(e) => setNewCatName(e.target.value)}
+            className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+          />
+          <button className="w-full rounded-lg bg-sky-600 py-2 text-sm font-semibold text-white hover:bg-sky-500">
+            Criar categoria
+          </button>
+        </form>
+      </Modal>
+
+      {/* Modal Confirmar Exclusão de Categoria (ADM) */}
+      <Modal open={Boolean(deleteCatTarget)} onClose={() => setDeleteCatTarget(null)} title="Excluir Categoria">
+        <p className="mb-4 text-sm text-slate-300">
+          Tem certeza que deseja excluir a categoria <strong className="text-white">{deleteCatTarget?.name}</strong>?
+        </p>
+        <div className="flex justify-end gap-2">
+          <button onClick={() => setDeleteCatTarget(null)} className="rounded-lg border border-slate-700 px-4 py-2 text-xs text-slate-300">Cancelar</button>
+          <button onClick={() => deleteCatTarget && deleteCategory(deleteCatTarget)} className="rounded-lg bg-rose-600 px-4 py-2 text-xs font-semibold text-white">Excluir</button>
+        </div>
+      </Modal>
 
       {/* Modal Nova Ferramenta */}
       <Modal open={newToolOpen} onClose={() => setNewToolOpen(false)} title="Cadastrar Nova Ferramenta">
