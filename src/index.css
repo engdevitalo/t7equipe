@@ -2,6 +2,14 @@
 
 @layer base {
   body {
-    @apply bg-slate-950 text-slate-100 antialiased;
+    @apply text-slate-100 antialiased;
+    background-color: #020617;
+    background-image:
+      radial-gradient(circle at 15% 15%, rgba(14, 165, 233, 0.14), transparent 40%),
+      radial-gradient(circle at 85% 80%, rgba(56, 189, 248, 0.10), transparent 45%),
+      linear-gradient(to right, rgba(30, 41, 59, 0.35) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(30, 41, 59, 0.35) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+    background-attachment: fixed;
   }
 }
