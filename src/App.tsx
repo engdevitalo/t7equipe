@@ -71,7 +71,7 @@ export function App() {
   const [refuseTarget, setRefuseTarget] = useState<ToolRequest | null>(null);
 
   // Form states
-  const [toolForm, setToolForm] = useState({ name: '', category_id: '', patrimony: '', serial_number: '', stock_location: 'Almoxarifado Central', description: '' });
+  const [toolForm, setToolForm] = useState({ name: '', category_id: '', patrimony: '', serial_number: '', stock_location: 'Almoxarifado Central', description: '', photo_url: '' });
   const [deliverForm, setDeliverForm] = useState({ tool_id: '', to_user_id: '', location: '', receiver_sig: '', deliverer_sig: '' });
   const [reqForm, setReqForm] = useState({ tool_id: '', tool_name: '', quantity: 1, work_location: '', notes: '' });
 
@@ -187,6 +187,7 @@ export function App() {
       serial_number: toolForm.serial_number || null,
       stock_location: toolForm.stock_location,
       description: toolForm.description || null,
+      photo_url: toolForm.photo_url || null,
       status: 'No almoxarifado',
     }).select().single();
     if (!error && data) {
@@ -199,7 +200,7 @@ export function App() {
         created_by: profile?.id,
       });
       setNewToolOpen(false);
-      setToolForm({ name: '', category_id: '', patrimony: '', serial_number: '', stock_location: 'Almoxarifado Central', description: '' });
+      setToolForm({ name: '', category_id: '', patrimony: '', serial_number: '', stock_location: 'Almoxarifado Central', description: '', photo_url: '' });
       if (sessionUserId) loadAll(sessionUserId);
     }
   };
@@ -776,28 +777,64 @@ export function App() {
                 </div>
               ))}
             </div>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {filteredTools.map((t) => (
-                <div key={t.id} className="rounded-xl border border-slate-800 bg-slate-900 p-4">
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <h3 className="font-semibold text-white">{t.name}</h3>
-                      <p className="text-xs text-slate-400">{categoryMap.get(t.category_id ?? '') ?? 'Geral'} · {t.status}</p>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {filteredTools.map((t) => {
+                const sameNameTools = tools.filter((item) => item.name === t.name);
+                const inStockCount = sameNameTools.filter((item) => item.status === 'No almoxarifado').length;
+                const inFieldItems = sameNameTools.filter((item) => item.status === 'Em campo');
+                const catName = categoryMap.get(t.category_id ?? '') ?? 'Geral';
+                const fallbackImg = `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(t.name)}&backgroundColor=0f172a`;
+                return (
+                  <div key={t.id} className="overflow-hidden rounded-xl border border-slate-800 bg-slate-900">
+                    <div className="relative h-36 w-full bg-slate-950">
+                      <img
+                        src={t.photo_url || fallbackImg}
+                        alt={t.name}
+                        className="h-full w-full object-cover opacity-90"
+                      />
+                      <span className="absolute left-3 top-3 rounded-full bg-slate-900/90 px-2.5 py-0.5 text-[11px] font-medium text-sky-400">
+                        {catName}
+                      </span>
+                      {can('delete_tools') && (
+                        <button
+                          type="button"
+                          onClick={() => setDeleteToolTarget(t)}
+                          title={`Excluir ${t.name}`}
+                          className="absolute right-3 top-3 rounded bg-slate-900/90 px-2 py-0.5 text-xs text-rose-400 hover:bg-rose-500/20"
+                        >
+                          Excluir
+                        </button>
+                      )}
                     </div>
-                    {can('delete_tools') && (
-                      <button
-                        type="button"
-                        onClick={() => setDeleteToolTarget(t)}
-                        title={`Excluir ${t.name}`}
-                        className="rounded px-2 py-0.5 text-xs text-rose-400 hover:bg-rose-500/20"
-                      >
-                        Excluir
-                      </button>
-                    )}
+                    <div className="p-4">
+                      <h3 className="font-semibold text-white">{t.name}</h3>
+                      <p className="mt-1 text-xs text-slate-400">
+                        Pat: {t.patrimony ?? 'S/N'} · <span className="text-sky-400">{t.status}</span>
+                      </p>
+                      <div className="mt-2 flex flex-wrap gap-2 text-xs">
+                        <span className="rounded bg-emerald-500/15 px-2 py-0.5 text-emerald-400">
+                          Estoque: {inStockCount}
+                        </span>
+                        <span className="rounded bg-amber-500/15 px-2 py-0.5 text-amber-400">
+                          Em campo: {inFieldItems.length}
+                        </span>
+                      </div>
+                      {inFieldItems.length > 0 && (
+                        <div className="mt-2 rounded-lg bg-slate-950 p-2 text-xs text-slate-300">
+                          <span className="font-semibold text-slate-400">Com: </span>
+                          {inFieldItems
+                            .map((item) => {
+                              const h = item.holder_id ? profileMap.get(item.holder_id) : null;
+                              return h ? `${h.full_name}${item.field_location ? ` (${item.field_location})` : ''}` : 'Técnico';
+                            })
+                            .join(', ')}
+                        </div>
+                      )}
+                      {t.description && <p className="mt-2 text-xs text-slate-400">{t.description}</p>}
+                    </div>
                   </div>
-                  {t.description && <p className="mt-2 text-xs text-slate-300">{t.description}</p>}
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         )}
@@ -1023,6 +1060,7 @@ export function App() {
             <input placeholder="Nº de série" value={toolForm.serial_number} onChange={(e) => setToolForm({ ...toolForm, serial_number: e.target.value })} className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
           </div>
           <input placeholder="Local no estoque" value={toolForm.stock_location} onChange={(e) => setToolForm({ ...toolForm, stock_location: e.target.value })} className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
+          <input placeholder="URL da foto (opcional)" value={toolForm.photo_url} onChange={(e) => setToolForm({ ...toolForm, photo_url: e.target.value })} className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
           <textarea placeholder="Descrição" value={toolForm.description} onChange={(e) => setToolForm({ ...toolForm, description: e.target.value })} className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
           <button className="w-full rounded-lg bg-sky-600 py-2 text-sm font-semibold text-white hover:bg-sky-500">Cadastrar</button>
         </form>
