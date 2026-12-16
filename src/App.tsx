@@ -795,11 +795,13 @@ export function App() {
                 const fallbackImg = `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(t.name)}&backgroundColor=0f172a`;
                 return (
                   <div key={t.id} className="flex gap-3 rounded-xl border border-slate-800 bg-slate-900 p-3">
-                    <img
-                      src={t.photo_url || fallbackImg}
-                      alt={t.name}
-                      className="h-24 w-24 shrink-0 rounded-lg border border-slate-800 bg-slate-950 object-cover"
-                    />
+                    <div className="h-28 w-28 shrink-0 overflow-hidden rounded-lg border border-slate-800 bg-slate-950">
+                      <img
+                        src={t.photo_url || fallbackImg}
+                        alt={t.name}
+                        className="h-full w-full scale-110 object-cover"
+                      />
+                    </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-start justify-between gap-2">
                         <span className="rounded-full bg-slate-800 px-2 py-0.5 text-[10px] font-medium text-sky-400">
