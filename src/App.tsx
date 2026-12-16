@@ -811,16 +811,22 @@ export function App() {
                       <td className="py-3 pr-4 font-medium text-white">{u.full_name}</td>
                       <td className="py-3 pr-4 text-slate-400">@{u.username}</td>
                       <td className="py-3 pr-4">
-                        <select
-                          value={u.role}
-                          onChange={(e) => updateUserRole(u.id, e.target.value as Profile['role'])}
-                          className="rounded border border-slate-700 bg-slate-950 px-2 py-1 text-xs text-white"
-                        >
-                          <option value="ADM">ADM</option>
-                          <option value="GESTOR">GESTOR</option>
-                          <option value="ALMOXARIFADO">ALMOXARIFADO</option>
-                          <option value="USUARIO">USUARIO</option>
-                        </select>
+                        {u.username === 'admin' || u.id === profile.id ? (
+                          <span className="rounded bg-sky-500/20 px-2.5 py-1 text-xs font-semibold text-sky-400">
+                            {u.role} (Protegido)
+                          </span>
+                        ) : (
+                          <select
+                            value={u.role}
+                            onChange={(e) => updateUserRole(u.id, e.target.value as Profile['role'])}
+                            className="rounded border border-slate-700 bg-slate-950 px-2 py-1 text-xs text-white"
+                          >
+                            <option value="ADM">ADM</option>
+                            <option value="GESTOR">GESTOR</option>
+                            <option value="ALMOXARIFADO">ALMOXARIFADO</option>
+                            <option value="USUARIO">USUARIO</option>
+                          </select>
+                        )}
                       </td>
                       <td className="py-3">
                         {u.role === 'GESTOR' || u.role === 'ALMOXARIFADO' ? (
