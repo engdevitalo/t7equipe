@@ -786,11 +786,11 @@ export function App() {
                 const fallbackImg = `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(t.name)}&backgroundColor=0f172a`;
                 return (
                   <div key={t.id} className="overflow-hidden rounded-xl border border-slate-800 bg-slate-900">
-                    <div className="relative h-20 w-full bg-slate-950">
+                    <div className="relative h-28 w-full bg-slate-950">
                       <img
                         src={t.photo_url || fallbackImg}
                         alt={t.name}
-                        className="h-full w-full object-contain p-1.5 opacity-90"
+                        className="h-full w-full object-cover opacity-90"
                       />
                       <span className="absolute left-2 top-2 rounded-full bg-slate-900/90 px-2 py-0.5 text-[10px] font-medium text-sky-400">
                         {catName}
