@@ -786,7 +786,7 @@ export function App() {
                 </div>
               ))}
             </div>
-            <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {filteredTools.map((t) => {
                 const sameNameTools = tools.filter((item) => item.name === t.name);
                 const inStockCount = sameNameTools.filter((item) => item.status === 'No almoxarifado').length;
@@ -794,42 +794,42 @@ export function App() {
                 const catName = categoryMap.get(t.category_id ?? '') ?? 'Geral';
                 const fallbackImg = `https://api.dicebear.com/9.x/shapes/svg?seed=${encodeURIComponent(t.name)}&backgroundColor=0f172a`;
                 return (
-                  <div key={t.id} className="flex flex-col overflow-hidden rounded-xl border border-slate-800 bg-slate-900">
-                    <div className="relative flex h-40 w-full items-center justify-center bg-slate-950/90 p-2">
-                      <img
-                        src={t.photo_url || fallbackImg}
-                        alt={t.name}
-                        className="max-h-full max-w-full object-contain"
-                      />
-                      <span className="absolute left-2 top-2 rounded-full bg-slate-900/90 px-2 py-0.5 text-[10px] font-medium text-sky-400">
-                        {catName}
-                      </span>
-                      {can('delete_tools') && (
-                        <button
-                          type="button"
-                          onClick={() => setDeleteToolTarget(t)}
-                          title={`Excluir ${t.name}`}
-                          className="absolute right-2 top-2 rounded bg-slate-900/90 px-1.5 py-0.5 text-[11px] text-rose-400 hover:bg-rose-500/20"
-                        >
-                          Excluir
-                        </button>
-                      )}
-                    </div>
-                    <div className="p-3">
-                      <h3 className="font-semibold text-white">{t.name}</h3>
-                      <p className="mt-1 text-xs text-slate-400">
+                  <div key={t.id} className="flex gap-3 rounded-xl border border-slate-800 bg-slate-900 p-3">
+                    <img
+                      src={t.photo_url || fallbackImg}
+                      alt={t.name}
+                      className="h-24 w-24 shrink-0 rounded-lg border border-slate-800 bg-slate-950 object-cover"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-start justify-between gap-2">
+                        <span className="rounded-full bg-slate-800 px-2 py-0.5 text-[10px] font-medium text-sky-400">
+                          {catName}
+                        </span>
+                        {can('delete_tools') && (
+                          <button
+                            type="button"
+                            onClick={() => setDeleteToolTarget(t)}
+                            title={`Excluir ${t.name}`}
+                            className="rounded px-1.5 py-0.5 text-[11px] text-rose-400 hover:bg-rose-500/20"
+                          >
+                            Excluir
+                          </button>
+                        )}
+                      </div>
+                      <h3 className="mt-1 truncate font-semibold text-white">{t.name}</h3>
+                      <p className="text-[11px] text-slate-400">
                         Pat: {t.patrimony ?? 'S/N'} · <span className="text-sky-400">{t.status}</span>
                       </p>
-                      <div className="mt-2 flex flex-wrap gap-2 text-xs">
-                        <span className="rounded bg-emerald-500/15 px-2 py-0.5 text-emerald-400">
+                      <div className="mt-1.5 flex flex-wrap gap-1.5 text-[11px]">
+                        <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-emerald-400">
                           Estoque: {inStockCount}
                         </span>
-                        <span className="rounded bg-amber-500/15 px-2 py-0.5 text-amber-400">
-                          Em campo: {inFieldItems.length}
+                        <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-amber-400">
+                          Campo: {inFieldItems.length}
                         </span>
                       </div>
                       {inFieldItems.length > 0 && (
-                        <div className="mt-2 rounded-lg bg-slate-950 p-2 text-xs text-slate-300">
+                        <div className="mt-1.5 truncate rounded bg-slate-950 px-2 py-1 text-[11px] text-slate-300">
                           <span className="font-semibold text-slate-400">Com: </span>
                           {inFieldItems
                             .map((item) => {
@@ -839,7 +839,7 @@ export function App() {
                             .join(', ')}
                         </div>
                       )}
-                      {t.description && <p className="mt-2 text-xs text-slate-400">{t.description}</p>}
+                      {t.description && <p className="mt-1.5 line-clamp-2 text-[11px] text-slate-400">{t.description}</p>}
                     </div>
                   </div>
                 );
